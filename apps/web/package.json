@@ -1,0 +1,28 @@
+{
+  "name": "@zkinfer/web",
+  "version": "1.0.0",
+  "private": true,
+  "description": "zkInfer demo app: the customer app, the provider console and the on-chain ledger side by side.",
+  "type": "module",
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc --noEmit -p . && vite build",
+    "preview": "vite preview",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@solana/kit": "^8.4.0",
+    "@solana/webcrypto-ed25519-polyfill": "^8.4.0",
+    "@zkinfer/client": "1.0.0",
+    "@zkinfer/core": "1.0.0",
+    "react": "^19.3.0",
+    "react-dom": "^19.3.0",
+    "snarkjs": "0.7.6"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "@vitejs/plugin-react": "^6.1.1",
+    "vite": "^8.3.2"
+  }
+}

@@ -1,0 +1,1447 @@
+{
+  "address": "ZKiN3UvySY65opexw78BVbdHuJP9VyKxRtgvfxRKvQA",
+  "metadata": {
+    "name": "zkinfer",
+    "version": "1.0.0",
+    "spec": "0.1.0",
+    "description": "zkInfer: model registry, inference escrow and on-chain Groth16 verifier for verifiable AI inference"
+  },
+  "instructions": [
+    {
+      "name": "circuit_register",
+      "docs": [
+        "Publish a Groth16 verifying key (content-addressed by its sha256)."
+      ],
+      "discriminator": [
+        39,
+        237,
+        84,
+        166,
+        159,
+        36,
+        163,
+        63
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "circuit",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  99,
+                  105,
+                  114,
+                  99,
+                  117,
+                  105,
+                  116
+                ]
+              },
+              {
+                "kind": "arg",
+                "path": "vk_hash"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "vk_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "vk_bytes",
+          "type": "bytes"
+        }
+      ]
+    },
+    {
+      "name": "model_register",
+      "docs": [
+        "Commit to a model's weights under an immutable model id."
+      ],
+      "discriminator": [
+        67,
+        176,
+        248,
+        63,
+        63,
+        111,
+        212,
+        232
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "provider"
+          ]
+        },
+        {
+          "name": "provider",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  118,
+                  105,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "circuit"
+        },
+        {
+          "name": "model",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  109,
+                  111,
+                  100,
+                  101,
+                  108
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "provider"
+              },
+              {
+                "kind": "arg",
+                "path": "model_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "model_id",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "version",
+          "type": "string"
+        },
+        {
+          "name": "commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "metadata_hash",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "price_lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "model_set_active",
+      "docs": [
+        "Pause or resume new requests for a model."
+      ],
+      "discriminator": [
+        14,
+        84,
+        48,
+        66,
+        9,
+        217,
+        172,
+        33
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "signer": true,
+          "relations": [
+            "model"
+          ]
+        },
+        {
+          "name": "model",
+          "writable": true
+        }
+      ],
+      "args": [
+        {
+          "name": "active",
+          "type": "bool"
+        }
+      ]
+    },
+    {
+      "name": "provider_register",
+      "docs": [
+        "Register as a provider and post a bond."
+      ],
+      "discriminator": [
+        185,
+        15,
+        121,
+        136,
+        182,
+        164,
+        89,
+        32
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "provider",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  118,
+                  105,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "name",
+          "type": "string"
+        },
+        {
+          "name": "endpoint",
+          "type": "string"
+        },
+        {
+          "name": "bond_lamports",
+          "type": "u64"
+        }
+      ]
+    },
+    {
+      "name": "provider_submit_proof",
+      "docs": [
+        "Settle a request with a Groth16 proof (pays out or refunds + slashes)."
+      ],
+      "discriminator": [
+        42,
+        187,
+        136,
+        207,
+        4,
+        196,
+        91,
+        112
+      ],
+      "accounts": [
+        {
+          "name": "authority",
+          "docs": [
+            "The provider's authority: signs, pays fees and receives the escrow on success."
+          ],
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "provider"
+          ]
+        },
+        {
+          "name": "provider",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  112,
+                  114,
+                  111,
+                  118,
+                  105,
+                  100,
+                  101,
+                  114
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "authority"
+              }
+            ]
+          },
+          "relations": [
+            "model",
+            "request"
+          ]
+        },
+        {
+          "name": "model",
+          "relations": [
+            "request"
+          ]
+        },
+        {
+          "name": "circuit",
+          "relations": [
+            "model"
+          ]
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "user",
+          "docs": [
+            "Receives the refund + slashed bond if the proof is rejected."
+          ],
+          "writable": true,
+          "relations": [
+            "request"
+          ]
+        }
+      ],
+      "args": [
+        {
+          "name": "proof_a",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        },
+        {
+          "name": "proof_b",
+          "type": {
+            "array": [
+              "u8",
+              128
+            ]
+          }
+        },
+        {
+          "name": "proof_c",
+          "type": {
+            "array": [
+              "u8",
+              64
+            ]
+          }
+        },
+        {
+          "name": "public_inputs",
+          "type": {
+            "vec": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "name": "public_refund_expired",
+      "docs": [
+        "Refund a request whose proof never arrived (anyone may crank)."
+      ],
+      "discriminator": [
+        44,
+        195,
+        179,
+        178,
+        33,
+        109,
+        208,
+        61
+      ],
+      "accounts": [
+        {
+          "name": "caller",
+          "docs": [
+            "Anyone may crank an expired request; the escrow always goes back to the user."
+          ],
+          "signer": true
+        },
+        {
+          "name": "request",
+          "writable": true
+        },
+        {
+          "name": "user",
+          "writable": true,
+          "relations": [
+            "request"
+          ]
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "user_close_request",
+      "docs": [
+        "Close a settled request and reclaim its rent."
+      ],
+      "discriminator": [
+        189,
+        10,
+        223,
+        179,
+        129,
+        156,
+        179,
+        163
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true,
+          "relations": [
+            "request"
+          ]
+        },
+        {
+          "name": "request",
+          "writable": true
+        }
+      ],
+      "args": []
+    },
+    {
+      "name": "user_create_request",
+      "docs": [
+        "Escrow payment for one inference and commit to its input."
+      ],
+      "discriminator": [
+        64,
+        247,
+        52,
+        62,
+        253,
+        209,
+        158,
+        100
+      ],
+      "accounts": [
+        {
+          "name": "user",
+          "writable": true,
+          "signer": true
+        },
+        {
+          "name": "model"
+        },
+        {
+          "name": "request",
+          "writable": true,
+          "pda": {
+            "seeds": [
+              {
+                "kind": "const",
+                "value": [
+                  114,
+                  101,
+                  113,
+                  117,
+                  101,
+                  115,
+                  116
+                ]
+              },
+              {
+                "kind": "account",
+                "path": "user"
+              },
+              {
+                "kind": "arg",
+                "path": "request_id"
+              }
+            ]
+          }
+        },
+        {
+          "name": "system_program",
+          "address": "11111111111111111111111111111111"
+        }
+      ],
+      "args": [
+        {
+          "name": "request_id",
+          "type": {
+            "array": [
+              "u8",
+              16
+            ]
+          }
+        },
+        {
+          "name": "input_commitment",
+          "type": {
+            "array": [
+              "u8",
+              32
+            ]
+          }
+        },
+        {
+          "name": "timeout_slots",
+          "type": "u64"
+        }
+      ]
+    }
+  ],
+  "accounts": [
+    {
+      "name": "Circuit",
+      "discriminator": [
+        113,
+        209,
+        5,
+        225,
+        233,
+        216,
+        248,
+        61
+      ]
+    },
+    {
+      "name": "InferenceRequest",
+      "discriminator": [
+        1,
+        138,
+        18,
+        69,
+        211,
+        40,
+        106,
+        18
+      ]
+    },
+    {
+      "name": "Model",
+      "discriminator": [
+        152,
+        221,
+        247,
+        122,
+        185,
+        125,
+        223,
+        151
+      ]
+    },
+    {
+      "name": "Provider",
+      "discriminator": [
+        164,
+        180,
+        71,
+        17,
+        75,
+        216,
+        80,
+        195
+      ]
+    }
+  ],
+  "events": [
+    {
+      "name": "CircuitRegistered",
+      "discriminator": [
+        237,
+        254,
+        63,
+        233,
+        38,
+        74,
+        220,
+        153
+      ]
+    },
+    {
+      "name": "ModelRegistered",
+      "discriminator": [
+        220,
+        196,
+        19,
+        71,
+        42,
+        237,
+        219,
+        138
+      ]
+    },
+    {
+      "name": "ModelStatusChanged",
+      "discriminator": [
+        234,
+        246,
+        98,
+        82,
+        90,
+        240,
+        19,
+        53
+      ]
+    },
+    {
+      "name": "ProofRejected",
+      "discriminator": [
+        119,
+        113,
+        245,
+        78,
+        164,
+        67,
+        8,
+        62
+      ]
+    },
+    {
+      "name": "ProofVerified",
+      "discriminator": [
+        181,
+        54,
+        148,
+        211,
+        237,
+        73,
+        131,
+        232
+      ]
+    },
+    {
+      "name": "ProviderRegistered",
+      "discriminator": [
+        38,
+        209,
+        137,
+        78,
+        185,
+        19,
+        147,
+        14
+      ]
+    },
+    {
+      "name": "RequestCreated",
+      "discriminator": [
+        102,
+        44,
+        0,
+        225,
+        163,
+        110,
+        167,
+        187
+      ]
+    },
+    {
+      "name": "RequestExpired",
+      "discriminator": [
+        190,
+        61,
+        247,
+        223,
+        89,
+        107,
+        245,
+        252
+      ]
+    }
+  ],
+  "errors": [
+    {
+      "code": 6000,
+      "name": "StringTooLong",
+      "msg": "A string field exceeds its maximum length"
+    },
+    {
+      "code": 6001,
+      "name": "BondTooSmall",
+      "msg": "The provider bond is below the protocol minimum"
+    },
+    {
+      "code": 6002,
+      "name": "InvalidVerifyingKeyLength",
+      "msg": "Verifying key bytes have an invalid length"
+    },
+    {
+      "code": 6003,
+      "name": "UnsupportedPublicInputCount",
+      "msg": "Number of public inputs is outside the supported range"
+    },
+    {
+      "code": 6004,
+      "name": "VerifyingKeyHashMismatch",
+      "msg": "The verifying key does not hash to the declared vk_hash"
+    },
+    {
+      "code": 6005,
+      "name": "NotAFieldElement",
+      "msg": "Value is not a canonical BN254 scalar field element"
+    },
+    {
+      "code": 6006,
+      "name": "EmptyModelId",
+      "msg": "Model id must not be empty"
+    },
+    {
+      "code": 6007,
+      "name": "InvalidPrice",
+      "msg": "Price must be greater than zero"
+    },
+    {
+      "code": 6008,
+      "name": "ModelInactive",
+      "msg": "Model is not accepting requests"
+    },
+    {
+      "code": 6009,
+      "name": "InvalidTimeout",
+      "msg": "Timeout is outside the allowed range"
+    },
+    {
+      "code": 6010,
+      "name": "RequestNotPending",
+      "msg": "Request is not pending"
+    },
+    {
+      "code": 6011,
+      "name": "RequestExpired",
+      "msg": "Request has expired; the user can reclaim the escrow"
+    },
+    {
+      "code": 6012,
+      "name": "RequestNotExpired",
+      "msg": "Request has not expired yet"
+    },
+    {
+      "code": 6013,
+      "name": "RequestStillPending",
+      "msg": "Request is still pending"
+    },
+    {
+      "code": 6014,
+      "name": "MathOverflow",
+      "msg": "Arithmetic overflow"
+    }
+  ],
+  "types": [
+    {
+      "name": "Circuit",
+      "docs": [
+        "A Groth16 verifying key for one circuit (one model architecture).",
+        "PDA: [\"circuit\", vk_hash] — content-addressed, so anyone can check which key a model uses."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "vk_hash",
+            "docs": [
+              "sha256(alpha ‖ beta ‖ gamma ‖ delta ‖ ic₀ ‖ … ‖ icₙ)"
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "registered_at",
+            "type": "i64"
+          },
+          {
+            "name": "num_public_inputs",
+            "type": "u8"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "vk_alpha_g1",
+            "type": {
+              "array": [
+                "u8",
+                64
+              ]
+            }
+          },
+          {
+            "name": "vk_beta_g2",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          },
+          {
+            "name": "vk_gamma_g2",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          },
+          {
+            "name": "vk_delta_g2",
+            "type": {
+              "array": [
+                "u8",
+                128
+              ]
+            }
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "vk_ic",
+            "type": {
+              "vec": {
+                "array": [
+                  "u8",
+                  64
+                ]
+              }
+            }
+          }
+        ]
+      }
+    },
+    {
+      "name": "CircuitRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "circuit",
+            "type": "pubkey"
+          },
+          {
+            "name": "vk_hash",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "num_public_inputs",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "InferenceRequest",
+      "docs": [
+        "One paid inference request (escrow + verification record).",
+        "PDA: [\"request\", user, request_id]. Fixed-size fields only, so offsets are stable for",
+        "`getProgramAccounts` filters (user @ 8, provider @ 40, model @ 72)."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "request_id",
+            "type": {
+              "array": [
+                "u8",
+                16
+              ]
+            }
+          },
+          {
+            "name": "input_commitment",
+            "docs": [
+              "Poseidon(features ‖ nonce) chosen by the user; the proof must match it."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "output_commitment",
+            "docs": [
+              "Filled on verification: Poseidon(logits ‖ label) from the proof."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "output_label",
+            "docs": [
+              "Filled on verification: public signal #3 (the predicted class), or NO_LABEL."
+            ],
+            "type": "u64"
+          },
+          {
+            "name": "amount_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "slashed_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "created_slot",
+            "type": "u64"
+          },
+          {
+            "name": "expires_slot",
+            "type": "u64"
+          },
+          {
+            "name": "resolved_slot",
+            "type": "u64"
+          },
+          {
+            "name": "status",
+            "type": {
+              "defined": {
+                "name": "RequestStatus"
+              }
+            }
+          },
+          {
+            "name": "reject_reason",
+            "type": {
+              "defined": {
+                "name": "RejectReason"
+              }
+            }
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Model",
+      "docs": [
+        "A registered model: an immutable binding of (provider, model_id) to a weight commitment.",
+        "PDA: [\"model\", provider, model_id]. New weights require a new model id."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "circuit",
+            "type": "pubkey"
+          },
+          {
+            "name": "model_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "commitment",
+            "docs": [
+              "Poseidon commitment to the quantized weights + salt (a BN254 scalar, big-endian)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "metadata_hash",
+            "docs": [
+              "sha256 of the public model card (name, architecture, metrics, commitment)."
+            ],
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "price_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "registered_at",
+            "type": "i64"
+          },
+          {
+            "name": "registered_slot",
+            "type": "u64"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "version",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ModelRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "model_id",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "price_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ModelStatusChanged",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "active",
+            "type": "bool"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProofRejected",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "reason",
+            "type": {
+              "defined": {
+                "name": "RejectReason"
+              }
+            }
+          },
+          {
+            "name": "refunded_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "slashed_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProofVerified",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "output_commitment",
+            "type": {
+              "array": [
+                "u8",
+                32
+              ]
+            }
+          },
+          {
+            "name": "output_label",
+            "type": "u64"
+          },
+          {
+            "name": "paid_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "Provider",
+      "docs": [
+        "A provider selling verifiable inference. PDA: [\"provider\", authority].",
+        "",
+        "Lamports above rent-exemption are the provider's bond; a rejected proof slashes it."
+      ],
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "bond_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "verified_count",
+            "type": "u64"
+          },
+          {
+            "name": "rejected_count",
+            "type": "u64"
+          },
+          {
+            "name": "total_earned_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "total_slashed_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "registered_at",
+            "type": "i64"
+          },
+          {
+            "name": "models_registered",
+            "type": "u32"
+          },
+          {
+            "name": "bump",
+            "type": "u8"
+          },
+          {
+            "name": "name",
+            "type": "string"
+          },
+          {
+            "name": "endpoint",
+            "type": "string"
+          }
+        ]
+      }
+    },
+    {
+      "name": "ProviderRegistered",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "provider",
+            "type": "pubkey"
+          },
+          {
+            "name": "authority",
+            "type": "pubkey"
+          },
+          {
+            "name": "bond_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RejectReason",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "None"
+          },
+          {
+            "name": "ModelCommitmentMismatch"
+          },
+          {
+            "name": "InputCommitmentMismatch"
+          },
+          {
+            "name": "InvalidProof"
+          },
+          {
+            "name": "MalformedProof"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RequestCreated",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "user",
+            "type": "pubkey"
+          },
+          {
+            "name": "model",
+            "type": "pubkey"
+          },
+          {
+            "name": "amount_lamports",
+            "type": "u64"
+          },
+          {
+            "name": "expires_slot",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RequestExpired",
+      "type": {
+        "kind": "struct",
+        "fields": [
+          {
+            "name": "request",
+            "type": "pubkey"
+          },
+          {
+            "name": "refunded_lamports",
+            "type": "u64"
+          }
+        ]
+      }
+    },
+    {
+      "name": "RequestStatus",
+      "type": {
+        "kind": "enum",
+        "variants": [
+          {
+            "name": "Pending"
+          },
+          {
+            "name": "Verified"
+          },
+          {
+            "name": "Rejected"
+          },
+          {
+            "name": "Expired"
+          }
+        ]
+      }
+    }
+  ],
+  "constants": [
+    {
+      "name": "CIRCUIT_SEED",
+      "type": "bytes",
+      "value": "[99, 105, 114, 99, 117, 105, 116]"
+    },
+    {
+      "name": "MIN_PROVIDER_BOND_LAMPORTS",
+      "docs": [
+        "Providers must post a bond before they can sell inference."
+      ],
+      "type": "u64",
+      "value": "100000000"
+    },
+    {
+      "name": "MODEL_SEED",
+      "type": "bytes",
+      "value": "[109, 111, 100, 101, 108]"
+    },
+    {
+      "name": "PROVIDER_SEED",
+      "type": "bytes",
+      "value": "[112, 114, 111, 118, 105, 100, 101, 114]"
+    },
+    {
+      "name": "REQUEST_SEED",
+      "type": "bytes",
+      "value": "[114, 101, 113, 117, 101, 115, 116]"
+    },
+    {
+      "name": "SLASH_BPS",
+      "docs": [
+        "A rejected proof forfeits this multiple of the request price from the provider's bond (bps)."
+      ],
+      "type": "u64",
+      "value": "20000"
+    }
+  ]
+}

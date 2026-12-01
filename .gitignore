@@ -1,0 +1,25 @@
+# dependencies & toolchains
+node_modules/
+.tools/
+
+# build outputs (regenerate with `npm run setup`)
+target/
+.anchor/
+circuits/build/
+circuits/ptau/
+artifacts/circuit/
+artifacts/ezkl/
+apps/web/dist/
+
+# local chain state, keys and logs (localnet only)
+.localnet/
+test-ledger/
+.surfpool/
+*.log
+
+# training data cache
+ml/data/
+__pycache__/
+
+.DS_Store
+.env

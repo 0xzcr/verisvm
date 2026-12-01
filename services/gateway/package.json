@@ -1,0 +1,19 @@
+{
+  "name": "@zkinfer/gateway",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Provider-side verifiable inference gateway: inference, proof orchestration, on-chain settlement and a live event stream.",
+  "type": "module",
+  "main": "./src/index.ts",
+  "scripts": {
+    "start": "tsx src/index.ts",
+    "typecheck": "tsc --noEmit -p ."
+  },
+  "dependencies": {
+    "@fastify/cors": "^11.3.0",
+    "@solana/kit": "^8.4.0",
+    "@zkinfer/client": "1.0.0",
+    "@zkinfer/core": "1.0.0",
+    "fastify": "^5.12.0"
+  }
+}
