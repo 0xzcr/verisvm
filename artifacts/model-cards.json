@@ -1,0 +1,72 @@
+{
+  "models": [
+    {
+      "id": "digits-lite",
+      "name": "Digits Lite",
+      "version": "0.9.0",
+      "tier": "budget",
+      "description": "Cheap legacy checkpoint: 6% of the data, 30 epochs. Same architecture as Digits Pro.",
+      "arch": {
+        "type": "mlp",
+        "input": 64,
+        "hidden": 32,
+        "output": 10,
+        "activation": "relu"
+      },
+      "quantization": {
+        "scheme": "int8-symmetric-per-layer",
+        "scales": {
+          "input": 0.0625,
+          "w1": 0.00463853506020154,
+          "w2": 0.0065657783161370015,
+          "hidden": 0.00028990844126259625,
+          "logit": 0.000001903474557307032
+        }
+      },
+      "metrics": {
+        "dataset": "UCI optdigits (train 3823 / test 1797)",
+        "trainSamples": 229,
+        "testSamples": 1797,
+        "testAccuracyFloat": 0.9032,
+        "testAccuracyInt": 0.9026,
+        "parameters": 2410
+      },
+      "commitment": "0x2d95b7ce27d3353d514d91fa57d9c861e6315842d83048a57355c319e4f95b20",
+      "cardHash": "543192af98a1c9bac8e37f1e813eafce853c53600a29dc1142e24dd66a3f2297"
+    },
+    {
+      "id": "digits-pro",
+      "name": "Digits Pro",
+      "version": "2.1.0",
+      "tier": "premium",
+      "description": "Premium handwritten-digit classifier: full UCI training set, trained to convergence.",
+      "arch": {
+        "type": "mlp",
+        "input": 64,
+        "hidden": 32,
+        "output": 10,
+        "activation": "relu"
+      },
+      "quantization": {
+        "scheme": "int8-symmetric-per-layer",
+        "scales": {
+          "input": 0.0625,
+          "w1": 0.01644763198928098,
+          "w2": 0.02159931128617279,
+          "hidden": 0.0010279769993300613,
+          "logit": 0.000022203595203555832
+        }
+      },
+      "metrics": {
+        "dataset": "UCI optdigits (train 3823 / test 1797)",
+        "trainSamples": 3823,
+        "testSamples": 1797,
+        "testAccuracyFloat": 0.9644,
+        "testAccuracyInt": 0.9638,
+        "parameters": 2410
+      },
+      "commitment": "0x0216073d1c7cc66782218584ec87a43a2481a6c30db98725e540ee7a4c0775e3",
+      "cardHash": "1726007a4893a9f2dec0150d3d7b415d58836db497ee70222df2f4b0c9d09544"
+    }
+  ]
+}

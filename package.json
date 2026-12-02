@@ -1,0 +1,51 @@
+{
+  "name": "zkinfer",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Cryptographically verifiable AI inference: zero-knowledge proofs that a committed model produced an output, verified and settled on Solana.",
+  "type": "module",
+  "license": "MIT",
+  "engines": {
+    "node": ">=20.18"
+  },
+  "workspaces": [
+    "packages/*",
+    "services/*",
+    "apps/*"
+  ],
+  "scripts": {
+    "setup": "bash scripts/setup.sh",
+    "doctor": "bash scripts/doctor.sh",
+    "train": "python3 ml/train.py && npm run commit-models",
+    "commit-models": "tsx scripts/commit-models.ts",
+    "circuits": "tsx circuits/build.ts",
+    "circuits:test": "tsx --test circuits/test/circuit.test.ts",
+    "program:build": "NO_DNA=1 anchor build",
+    "program:test": "cargo test -p zkinfer",
+    "codegen": "node scripts/codegen.mjs",
+    "dev": "node scripts/dev.mjs",
+    "start": "node scripts/dev.mjs",
+    "demo": "node scripts/dev.mjs",
+    "e2e": "tsx scripts/e2e.ts",
+    "load": "tsx scripts/load.ts",
+    "ezkl": "python3 ml/ezkl/prove_with_ezkl.py",
+    "test": "npm run circuits:test && npm run program:test && npm run test --workspace @zkinfer/core",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "web:build": "npm run build --workspace @zkinfer/web",
+    "e2e:stack": "tsx scripts/e2e.ts --with-stack"
+  },
+  "devDependencies": {
+    "@codama/nodes-from-anchor": "^1.5.6",
+    "@codama/renderers-js": "^2.5.0",
+    "@types/node": "^22.10.0",
+    "circomlib": "2.0.5",
+    "codama": "^1.11.0",
+    "snarkjs": "0.7.6",
+    "tsx": "^4.23.0",
+    "typescript": "5.9.3"
+  },
+  "allowScripts": {
+    "esbuild": true,
+    "fsevents": true
+  }
+}
